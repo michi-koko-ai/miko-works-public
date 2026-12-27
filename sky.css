@@ -1,0 +1,145 @@
+/* The harbour and night sky share a single tab and the same playback URLs. */
+.nightflight {background:#060f32}
+.nightflight header {position:absolute;inset:0 0 auto;z-index:7;height:clamp(58px,9dvh,86px)}
+.nightflight header nav{padding:3px;gap:0;background:#091944b3;border:1px solid #fff6ca38;border-radius:40px;box-shadow:0 6px 20px #080b2920;backdrop-filter:blur(10px)}
+.nightflight header nav :is(a,button){font-size:14px;padding:9px 14px}
+.starmap{
+ --size:clamp(62px,min(9.6dvh,6.25vw),118px);
+ --chart:49%;--edge:4.6vw;
+ position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;min-height:660px;
+ background:#0b1946;overflow:hidden;
+}
+.horizon,.horizon:after,.horizon img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.horizon{z-index:-1;background:linear-gradient(#080f32,#0f1b50 74%,#171b49)}
+.horizon img{
+ top:auto;height:min(95%,66vw);width:100%;mask-image:linear-gradient(transparent,#000 7%);
+}
+.horizon:after{content:"";background:linear-gradient(180deg,#11113235,transparent 24%,transparent 70%,#07123777 87%,#061132cf),linear-gradient(90deg,#04113338 0%,#0b154935 36%,transparent 63%)}
+.pilots{position:absolute;inset:20% 2% 38% 62%;border-radius:42%;z-index:1}
+.starlead{position:absolute;left:var(--edge);top:12.4%;width:51%;z-index:1;text-shadow:0 2px 10px #081138}
+.nightname{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;letter-spacing:.21em;color:#ffe2a5}
+.nightname i{height:1px;width:40px;background:linear-gradient(90deg,#ffc97799,#fff7da33)}
+.nightname svg{width:20px;height:20px;fill:#ffdf95;stroke-width:.5}
+.starlead h1{font:800 clamp(35px,min(4.4vw,6.6dvh),82px)/1.22 var(--serif);letter-spacing:.07em;color:#fff4d6;margin:clamp(5px,1dvh,14px) 0 8px;text-shadow:0 0 28px #ffd98d44,0 2px 2px #22183c}
+.starlead p{font-size:clamp(14px,1.15vw,19px);line-height:1.6;letter-spacing:.025em;color:#e2e9ff;margin:0;max-width:92%;text-wrap:pretty}
+.skyports{position:absolute;top:33%;height:43%;left:2.9%;width:var(--chart);isolation:isolate}
+.skyports canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pin{
+ display:flex;flex-direction:column;align-items:center;position:absolute;width:32%;text-align:center;
+ transform:translate(-50%,calc(-.5 * var(--size)));border-radius:12px;z-index:1;
+}
+.pin .window{position:relative;width:var(--size);height:var(--size);flex:none;padding:4px;border:1.5px solid #ffd38f;background:#182449;border-radius:50%;box-shadow:0 0 0 3px #17264c,0 0 0 4px #ffd89366,0 0 23px #ffd59142;transition:transform var(--enter) var(--ease)}
+.window img{border-radius:50%;object-fit:cover;width:100%;height:100%}
+.window b{display:grid;place-items:center;width:32%;aspect-ratio:1;position:absolute;right:-3%;bottom:-1%;border-radius:50%;background:#ffe8a6;color:#19254a;border:1px solid #fff2c6;box-shadow:0 0 0 2px #17224c}
+.window b svg{width:58%;height:58%;margin-left:8%}
+.pin:is(:hover,:focus-visible) .window,.pin.located .window{transform:scale(1.09);box-shadow:0 0 0 3px #ffd18c55,0 0 0 5px #fff2c1,0 0 28px #ffc581cc}
+.pin.located .window:before{content:"✦";position:absolute;top:-24px;left:50%;transform:translate(-50%);color:#ffd68c;font-size:22px;line-height:1;text-shadow:0 0 8px #ffba53}
+.pin:active .window{transform:scale(.97)}
+.pin .caption{display:block;margin-top:10px;color:#fff9df;font-size:clamp(14px,1.11vw,19px);line-height:1.35;letter-spacing:.02em;text-shadow:0 2px 4px #091138,0 0 9px #030932,0 0 2px #06183d}
+.caption strong{font-weight:700}
+.caption small{color:#cad8f9;display:block;margin-top:4px;font:500 12px/1.15 system-ui;font-variant-numeric:tabular-nums}
+.caption svg{color:#ffda96;vertical-align:-3px;margin-left:2px}
+.pin:is(:hover,:focus-visible) strong,.pin.located strong,.switch-route,.listLink:hover,.linkstory:hover span{color:var(--gold)}
+.boarding{position:absolute;left:var(--edge);top:80.7%;display:flex;gap:22px;align-items:center}
+.boarding .gold{padding:11px 22px;font-size:15px;gap:9px}
+.boarding time{font-size:13px;border-left:1px solid #7a48354d;padding-left:12px;font-variant-numeric:tabular-nums}
+.more-stars,.listLink{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;text-shadow:0 1px 4px #061037}
+.more-stars{color:#ffe4a9}
+.rails{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:flex;align-items:center;width:calc(100% - 2 * var(--edge));max-width:1440px;padding:6px 8px;gap:4px;background:linear-gradient(105deg,#0a1539ed,#1d2752dc 55%,#181639eb);border:1px solid #f9dfa361;box-shadow:0 6px 24px #070e3855,inset 0 0 0 3px #e3b9ff0d;backdrop-filter:blur(14px);border-radius:36px}
+.turn{display:grid;place-items:center;flex:0 0 38px;height:38px;color:#ffdfad;border-radius:50%}
+.turn:hover,.linebar a:hover{background:#ffffff17}
+.linebar{position:relative;display:flex;gap:4px;flex:1;overflow:auto;scrollbar-width:none;white-space:nowrap;overscroll-behavior-x:contain}
+.linebar::-webkit-scrollbar{display:none}
+.linebar a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;height:44px;gap:8px;color:#e6ecff;padding:0 14px;border-radius:30px;font-weight:600;font-size:clamp(13px,1.04vw,16px);transition:background var(--fast)}
+.linebar a svg{color:#ffe1ab}
+.linebar a[aria-current]{background:linear-gradient(120deg,#fff4c7,#ffce85);color:#2d2746}
+.linebar a[aria-current] svg{color:inherit}
+.linebar a:focus-visible{outline-offset:-3px}
+.crossings{padding-top:10px}
+.linkstory{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:18px 22px;border-block:1px solid #ffd58746;background:linear-gradient(90deg,#25386199,#26284c66);color:#ffdf9f}
+.linkstory span{font-weight:650}
+.linkstory p{font-size:15px;margin:4px 0 0;color:#d7e5ff}
+.crossings .filters{margin-top:18px}
+@media(min-aspect-ratio:2/1){.horizon img{height:100%;width:198dvh;left:auto;mask-image:linear-gradient(90deg,transparent,#000 28%)}}
+@media(max-width:1120px){
+ .nightflight header nav :is(a,button){padding:9px 11px}
+ .linebar a{padding:0 11px;gap:5px}
+ .starmap{--chart:50%;--size:min(7.3vw,83px)}
+}
+@media(max-width:900px){
+ .nightflight header nav a span{display:none}
+ .nightflight header nav :is(a,button){padding:9px}
+ .starmap{--size:clamp(48px,7.6vw,75px)}
+ .boarding{gap:14px}
+ .boarding .gold{font-size:14px;padding:9px 16px}
+ .caption small{font-size:11px}
+ .pin .caption{font-size:13px}
+}
+@media(max-height:810px) and (min-aspect-ratio:9/8){
+ .starmap{--size:clamp(54px,min(8dvh,6vw),68px)}
+ .starlead{top:11.3%}.starlead h1{font-size:min(3.9vw,5.4dvh);margin:4px 0}
+ .skyports{top:31.5%;height:42%}.pin .caption{margin-top:7px;font-size:14px}
+ .boarding{top:79%}.boarding .gold{padding:9px 18px}
+ .rails{bottom:2.5%;padding:4px 6px}.linebar a{height:40px}
+}
+@media(max-aspect-ratio:9/8){
+ .nightflight header{height:54px;padding:0 16px}
+ .nightflight header .brand{font-size:20px;gap:5px}
+ .nightflight header nav a span{display:none}
+ .nightflight header nav :is(a,button){padding:8px 9px}
+ .starmap{--size:clamp(50px,min(7.3dvh,15vw),90px);--chart:min(100%,780px);min-height:780px;background:#091b4d}
+ .horizon{background:linear-gradient(#051439,#0b1a4d 40%,#12205a 70%,#071637)}
+ .horizon img{top:3%;left:50%;width:min(100%,72dvh);height:auto;max-height:97%;transform:translateX(-50%);mask-image:linear-gradient(transparent,#000 5%,#000 84%,transparent)}
+ .horizon:after{background:linear-gradient(180deg,transparent 26%,#04103355 37%,transparent 69%,#08153e82 100%)}
+ .pilots{inset:8% 12% 71% 35%}
+ .starlead{width:96%;left:2%;text-align:center;top:35%}
+ .nightname{font-size:12px;gap:8px;justify-content:center;letter-spacing:.16em}
+ .nightname i{width:24px}
+ .nightname svg{width:16px;height:16px}
+ .starlead h1{font-size:clamp(23px,min(6.9vw,4dvh),39px);margin:3px 0 5px}
+ .starlead p{font-size:clamp(12px,3.2vw,16px);letter-spacing:0;line-height:1.4;min-height:2.8em;text-wrap:balance;max-width:94%;margin:auto}
+ .skyports{top:48%;height:31.4%;left:50%;transform:translateX(-50%)}
+ .pin .caption{margin-top:7px;font-size:clamp(12px,3.25vw,16px);white-space:nowrap;letter-spacing:0}
+ .caption small{font-size:11px;margin-top:3px}
+ .pin .window{padding:3px}.pin.located .window:before{display:none}
+ .boarding{left:0;justify-content:center;width:100%;top:81.5%;gap:18px}
+ .boarding .gold{padding:10px 16px;font-size:14px}
+ .more-stars,.listLink{font-size:13px;gap:3px}
+ .rails{width:min(96%,744px);bottom:max(3%,env(safe-area-inset-bottom));padding:4px 3px;gap:0}
+ .linebar a{height:42px;padding:0 10px}
+ .turn{flex-basis:32px}
+ .linkstory{padding:16px}.linkstory p{font-size:14px}
+}
+@media(min-aspect-ratio:72/100) and (max-aspect-ratio:9/8){
+ .horizon img{top:3%;width:100%;height:52%;max-height:610px;object-fit:cover;object-position:center 7%;mask-image:linear-gradient(transparent,#000 8%,#000 52%,transparent 82%)}
+ .horizon:after{background:linear-gradient(180deg,transparent 24%,#081846bb 34%,transparent 55%)}
+}
+@media(max-width:380px){
+ .nightflight header{padding:0 9px}.nightflight header .brand{font-size:17px}.nightflight header nav :is(a,button){padding:8px 7px}
+ .boarding .gold time{display:none}
+ .boarding{gap:12px}.pin .caption{font-size:11px}
+}
+@media(max-height:540px) and (min-aspect-ratio:9/8){
+ .starmap{min-height:420px;--size:42px;--chart:53%}
+ .nightflight header{height:42px;padding:0 16px}.nightflight header .brand{font-size:18px}
+ .nightflight header nav :is(a,button){font-size:12px;padding:6px 10px}
+ .nightflight header nav a span{display:none}
+ .starlead{top:10.5%;left:4%;width:55%}.starlead h1{font-size:23px;margin:0}
+ .starlead p{font-size:11px;line-height:1.2}
+ .nightname{display:none}
+ .skyports{top:25%;height:43%;left:1%}
+ .pin .caption{font-size:11px;margin-top:5px}.pin .caption small{display:none}
+ .pin .window{padding:2px}
+ .boarding{top:75%;left:4%;gap:12px}.boarding .gold{padding:6px 12px;font-size:12px}
+ .listLink,.more-stars{min-height:30px;font-size:12px}
+ .rails{bottom:2%;padding:2px 4px}
+ .linebar a{height:32px;font-size:12px;padding:0 9px}
+ .turn{height:30px}
+}
+@media(max-width:350px){
+ .nightflight header nav :is(a,button),.home nav :is(a,button),header nav a{padding:7px 5px}
+ .nightflight header .brand,header .brand{font-size:16px}
+}
+@media(min-width:731px) and (max-width:850px){
+ header nav a{padding-inline:10px}
+}

@@ -4,7 +4,7 @@ const portrait=matchMedia('(max-aspect-ratio: 1/1)'), reduce=matchMedia('(prefer
 const freeze=new URLSearchParams(location.search).get('t');
 let still=reduce.matches, clearScene=()=>{}, animation, current='', config;
 const byId=Object.fromEntries(films.map(v=>[v.id,v]));
-const icons={
+const icons={...skySymbols,
  film:'M3 4h18v16H3z M3 9h18 M8 4 5 9m9-5-3 5m9-5-3 5M10 12l5 2.5-5 2.5z',
  note:'M9 17V6l11-3v11M9 10l11-3M9 17a3.5 2.7 0 1 0 0 .1M20 14a3.5 2.7 0 1 0 0 .1',
  star:'m12 2 3 6.7 7 .9-5.2 5 1.3 7-6.1-3.4-6.1 3.4 1.3-7-5.2-5 7-.9z',
@@ -24,34 +24,25 @@ const ports={
  winter:['雪夜祭典','节日特辑','snow','#ffe29f',83,63,30,24,78,63],
  cast:['猫咪小屋','角色档案','cat','#aaf1cd',19,79,32,30,23,65]
 };
-const trails={
- sky:['从鼻尖到星河','一朵樱花换成一颗星，跟着 Koko 在云海里找到鲸鱼。','petal space starwhale whale systems stars'],
- rain:['同一场雨，四种唱法','从修伞铺出发，听原声、看花火，再试着跟唱。','umbrella rainfrog raindrop festival singalong lyrics'],
- night:['追着灯火回家','从窗外的一朵烟花，到北京上空的鱼灯，再到家门口的灯。','mini3 fireworks lantern beijing fifth home'],
- gift:['雪夜礼物列车','先端上一盘饺子，赶上送礼的雪橇，最后拆开 Koko 的礼物。','inn relay winter solstice apple christmas santa nap'],
- mind:['一封寄给明天的信','谁在找线索，谁在保管记忆，谁知道什么时候该叫醒你？','home archive remember memory train'],
- lab:['两只猫的 AI 实验室','从追逐戏里的注意力，到让几个助手一起把事情做完。','spotlight systems bell rest tokyo fifth beat wedding roam boris newyear oven'],
- paw:['Koko 的午觉保卫战','铃铛、蝴蝶、毛线球、小鱼。到底是谁先动了爪子？','mini1 mini2 midnight fish whale nap'],
- day:['双猫的奇妙日常','从回转寿司店开始，沿着集数看完双猫的小冒险。','sushi umbrella submarine inn bookmark midnight space rainfrog lantern relay petal'],
- stage:['今晚，双猫同台','从海边祭典到云端舞台，最后听 Michi 和 Koko 一起唱。','festival stars duet']
-};
-for(const r of Object.values(trails)) r[2]=r[2].split(' ');
 const movies=(g)=>films.filter(v=>!g||g===v.group);
 const pad=n=>String(n).padStart(2,'0'), time=s=>Math.floor(s/60)+':'+pad(s%60);
 const nav=(h,i,l,active)=>'<a href="#'+h+'" aria-label="'+l+'" title="'+l+'"'+(active?' aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></a>';
 function topBar(p){
- header.innerHTML='<a class="brand" href="#map" aria-label="Miko Works 回到海图"><img src="mark.svg" alt="">Miko Works</a><nav aria-label="主菜单">'+(p==='map'?'':nav('map','map','海图'))+nav('all','film','片库',p==='all'||p==='island')+nav('routes','route','航线',p.startsWith('route'))+nav('cast','cat','角色',p==='cast')+(p==='map'?'<button id="motion"></button>':'')+'</nav>';
+ const sky=p==='sky',map=p==='map';
+ const menus=(sky?'':nav('sky','star','星图'))+(map?'':nav('map','map','海图'))+nav('all','film','片库',p==='all'||p==='island')+nav('routes','route','航线',p.startsWith('route'))+nav('cast','cat','角色',p==='cast');
+ header.innerHTML='<a class="brand" href="#sky" aria-label="Miko Works 星鲸夜航"><img src="mark.svg" alt="">Miko Works</a><nav aria-label="主菜单">'+menus+((sky||map)?'<button id="motion"></button>':'')+'</nav>';
+ document.body.classList.toggle('quiet',still||freeze!==null)
  if($('#motion')){motionLabel();$('#motion').onclick=()=>{still=!still;motionLabel();animation?.()}}
 }
 function motionLabel(){
  const b=$('#motion');if(!b)return;
- b.innerHTML=icon(still?'play':'pause');b.title=still?'开启海图动效':'暂停海图动效';b.setAttribute('aria-label',b.title);document.body.classList.toggle('quiet',still||freeze!==null)
+ b.innerHTML=icon(still?'play':'pause');b.title=still?'开启动效':'暂停动效';b.setAttribute('aria-label',b.title);document.body.classList.toggle('quiet',still||freeze!==null)
 }
 function harbor(){
  let stops=Object.entries(ports).map(([k,[n,label,i,c,x,y,w,h,mx,my]])=>{
  const count=k==='cast'?2:movies(k).length;
  return '<a class="stop" data-key="'+k+'" href="#'+(k==='cast'?'cast':'island/'+k)+'" style="--x:'+x+'%;--y:'+y+'%;--mx:'+mx+'%;--my:'+my+'%;--w:'+w+'%;--h:'+h+'%;--c:'+c+'" aria-label="'+n+' · '+label+' '+count+'" title="'+label+'"><span class="badge"><span class="emblem">'+icon(i)+'</span>'+n+'<small>'+count+'</small></span></a>'}).join('');
- main.innerHTML='<section class="map"><div class="scene"><picture><source media="(max-aspect-ratio: 1/1)" srcset="art/night.webp"><img fetchpriority="high" src="art/bay.webp" alt="Michi 和 Koko 坐在樱花小船上，海湾里亮起五座小岛的灯。"></picture><canvas aria-hidden="true"></canvas><svg class="trails" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>'+stops+'<a class="skipper" href="#cast" aria-label="认识船上的 Michi 和 Koko"></a></div><div class="skytitle"><h1>星潮群岛</h1><span>Michi &amp; Koko</span></div><div class="dock"><button class="gold" id="random">'+icon('play')+'随机放映</button><a class="glass" href="#routes">'+icon('route')+'选择航线</a></div><div class="mapcredit"><b>'+films.length+' Films</b>双猫动画放映馆</div></section>';
+ main.innerHTML='<section class="map"><div class="scene"><picture><source media="(max-aspect-ratio: 1/1)" srcset="art/night.webp"><img fetchpriority="high" src="art/bay.webp" alt="Michi 和 Koko 坐在樱花小船上，海湾里亮起五座小岛的灯。"></picture><canvas aria-hidden="true"></canvas><svg class="trails" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>'+stops+'<a class="skipper" href="#cast" aria-label="认识船上的 Michi 和 Koko"></a></div><div class="skytitle"><h1>星潮群岛</h1><span>Michi &amp; Koko</span></div><div class="dock"><button class="gold" id="random">'+icon('play')+'随机放映</button><a class="glass" href="#sky">'+icon('star')+'星鲸夜航</a></div><div class="mapcredit"><b>'+films.length+' Films</b>双猫动画放映馆</div></section>';
  $('#random').onclick=()=>go('#watch/'+films[Math.floor(Math.random()*films.length)].id);
  if(config) startSea();
 }
@@ -165,23 +156,25 @@ function routes(){
 }
 function route(r){
  let [n,d,keys]=trails[r];
- frame(n,'<p class="intro">'+d+'</p><a class="gold" href="#watch/'+keys[0]+'/'+r+'">'+icon('play')+'从第一站连播</a><div class="chain">'+keys.map((k,i)=>'<div class="station"><b>'+pad(i+1)+'</b>'+card(k,r,ports[byId[k].group][1])+'</div>').join('')+'</div>','航线 '+pad(Object.keys(trails).indexOf(r)+1)+' · '+keys.length+' 站',back('#routes','所有航线'))
+ frame(n,'<p class="intro">'+d+'</p><a class="gold" href="#watch/'+keys[0]+'/'+r+'">'+icon('play')+'从第一站连播</a> <a class="glass" href="#sky/'+r+'">'+icon('star')+' 在星图上看</a><div class="chain">'+keys.map((k,i)=>'<div class="station"><b>'+pad(i+1)+'</b>'+card(k,r,ports[byId[k].group][1])+'</div>').join('')+'</div>','航线 '+pad(Object.keys(trails).indexOf(r)+1)+' · '+keys.length+' 站',back('#routes','所有航线'))
 }
 function cast(){
- frame('猫咪小屋','<div class="portrait"><img src="art/cat01.webp" alt="左边是长毛三花 Michi，右边是深色虎斑 Koko"><div><div class="eyebrow">Michi works, Koko sleeps.</div><h2>一只忙着找线索，<br>一只忙着找枕头。</h2><p>只要玩具一响，两双耳朵都会转过来。</p><a class="gold" href="#watch/fish">'+icon('play')+'看《弹簧小鱼》</a></div></div><div class="bios"><article><h2>Michi</h2><p>奶白底的长毛三花，额头的白纹把橘色和灰褐色分开。听见铃铛，先歪头，接着整只猫都扑了过去。到了台上，话筒也归 Michi 管。</p><a href="#route/stage">跟 Michi 上舞台 '+icon('next')+'</a></article><article><h2>Koko</h2><p>金绿色眼睛，深棕灰长毛虎斑。个头稍大，下巴的毛色浅。总能在最热闹的时候睡着。梦里，星星会变成一头鲸鱼。</p><a href="#route/paw">保卫 Koko 的午觉 '+icon('next')+'</a></article></div><h2>双猫同台</h2><a class="concert" href="#watch/duet/stage"><img loading="lazy" src="art/cat02.webp" alt="播放我们家的两颗星合唱版"><span class="gold">'+icon('play')+'听双猫合唱</span></a>','Michi &amp; Koko · 角色档案')
+ frame('猫咪小屋','<div class="portrait"><img src="art/cat01.webp" alt="左边是长毛三花 Michi，右边是深色虎斑 Koko"><div><div class="eyebrow">Michi works, Koko sleeps.</div><h2>一只忙着找线索，<br>一只忙着找枕头。</h2><p>只要玩具一响，两双耳朵都会转过来。</p><a class="gold" href="#watch/fish">'+icon('play')+'看《弹簧小鱼》</a></div></div><div class="bios"><article><h2>Michi</h2><p>奶白底的长毛三花，额头的白纹把橘色和灰褐色分开。听见铃铛，先歪头，接着整只猫都扑了过去。到了台上，话筒也归 Michi 管。</p><a href="#sky/stage">跟 Michi 上舞台 '+icon('next')+'</a></article><article><h2>Koko</h2><p>金绿色眼睛，深棕灰长毛虎斑。个头稍大，下巴的毛色浅。总能在最热闹的时候睡着。梦里，星星会变成一头鲸鱼。</p><a href="#sky/paw">保卫 Koko 的午觉 '+icon('next')+'</a></article></div><h2>双猫同台</h2><a class="concert" href="#watch/duet/stage"><img loading="lazy" src="art/cat02.webp" alt="播放我们家的两颗星合唱版"><span class="gold">'+icon('play')+'听双猫合唱</span></a>','Michi &amp; Koko · 角色档案')
 }
-function watch(k,r){
+function watch(k,r,mode){
  let v=byId[k],related=Object.keys(trails).filter(x=>trails[x][2].includes(k));
  if(!related.includes(r))r='';
  const line=r||related[0], [name,,keys]=trails[line],idx=keys.indexOf(k),next=keys[idx+1],after=keys.slice(idx+1).concat(keys.slice(0,idx)).slice(0,3);
- let auto=!!(r&&next);
+ const fromSky=mode==='star'||mode==='tour';
+ let auto=!!(r&&next&&mode!=='star');
+ const nextLink='#watch/'+next+'/'+line+(fromSky?(auto?'/tour':'/star'):'');
  const info=r?'第 '+(idx+1)+' / '+keys.length+' 站 · '+name:ports[v.group][1];
- let source='films/'+k+'.mp4';
+ let source=streamURL(k);
  document.title=v.title+' · '+v.tag+' · Miko Works';
- main.innerHTML='<section class="page viewer">'+(r?back('#route/'+r,'返回航线'):back('#island/'+v.group,'返回'+ports[v.group][0]))+'<div class="screen"><video '+(v.vertical?'data-tall ':'')+'controls playsinline autoplay preload="metadata" aria-label="'+v.title+'" poster="covers/'+k+'.jpg" src="'+source+'"></video><button class="gold" hidden id="start">'+icon('play')+'播放影片</button><a href="'+source+'" class="glass" id="fallback" hidden>打开 MP4</a></div><div class="details"><div><div class="eyebrow">'+info+'</div><h1>'+v.title+'</h1><p>'+v.tag+' · '+time(v.sec)+'　<a href="#cast">Michi &amp; Koko '+icon('cat')+'</a></p></div><div class="actions">'+(next?'<a class="gold" href="#watch/'+next+'/'+line+'">下一站 '+icon('next')+'</a><label><input type="checkbox" '+(auto?'checked':'')+'> 自动连播</label>':'<a class="glass" href="#routes">换条航线 '+icon('route')+'</a>')+'</div></div><div class="filters">'+related.map(x=>'<a href="#route/'+x+'">'+icon('route')+' '+trails[x][0]+'</a>').join('')+'</div><h2>沿着「'+name+'」看</h2>'+grid(after,line)+'<footer>'+back()+'<a href="#all">全部影片 '+icon('next')+'</a></footer></section>';
+ main.innerHTML='<section class="page viewer">'+(fromSky?back('#sky/'+line+'/'+k,'返回星图'):r?back('#route/'+r,'返回航线'):back('#island/'+v.group,'返回'+ports[v.group][0]))+'<div class="screen"><video '+(v.vertical?'data-tall ':'')+'controls playsinline autoplay preload="metadata" aria-label="'+v.title+'" poster="covers/'+k+'.jpg" src="'+source+'"></video><button class="gold" hidden id="start">'+icon('play')+'播放影片</button><a href="'+source+'" class="glass" id="fallback" hidden>打开 MP4</a></div><div class="details"><div><div class="eyebrow">'+info+'</div><h1>'+v.title+'</h1><p>'+v.tag+' · '+time(v.sec)+'　<a href="#cast">Michi &amp; Koko '+icon('cat')+'</a></p></div><div class="actions">'+(next?'<a class="gold" href="'+nextLink+'">下一站 '+icon('next')+'</a><label><input type="checkbox" '+(auto?'checked':'')+'> 自动连播</label>':'<a class="glass" href="#routes">换条航线 '+icon('route')+'</a>')+'</div></div>'+connections(k,line,next)+'<h2>沿着「'+name+'」看</h2>'+grid(after,line)+'<footer>'+back()+'<a href="#all">全部影片 '+icon('next')+'</a></footer></section>';
  let player=$('video'),start=$('#start'),toggle=$('.actions input');
- if(toggle)toggle.onchange=()=>{auto=toggle.checked};
- player.onended=()=>{if(auto&&next)go('#watch/'+next+'/'+line)};
+ if(toggle)toggle.onchange=()=>{auto=toggle.checked;$('.actions a').href='#watch/'+next+'/'+line+(auto?'/tour':'/star')};
+ player.onended=()=>{if(auto&&next)go('#watch/'+next+'/'+line+(fromSky?'/tour':''))};
  player.onerror=()=>{start.hidden=true;$('#fallback').hidden=false};
  player.onplaying=()=>{start.hidden=true};
  const begin=()=>player.play().catch(()=>{if(player.isConnected&&!player.error&&player.paused)start.hidden=false});
@@ -194,19 +187,21 @@ function go(hash){
  history.replaceState({scroll:scrollY,term,shortOnly},'',location.href);history.pushState(null,'',hash);render()
 }
 function render(){
- const h=location.hash||'#map';if(current===h)return;current=h;
+ const h=location.hash||'#sky';if(current===h)return;current=h;
  clearScene();clearScene=()=>{};
- let [p,k,r]=h.slice(1).split('/');
+ let [p,k,r,mode]=h.slice(1).split('/');
  const valid=(obj,key)=>Object.hasOwn(obj,key);
  if(history.state){term=history.state.term||'';shortOnly=!!history.state.shortOnly}
  let view;
- if(p==='watch'&&valid(byId,k))view=()=>watch(k,r);
+ if(p==='watch'&&valid(byId,k))view=()=>watch(k,r,mode);
+ else if(p==='sky')view=()=>skyMap(valid(trails,k)?k:'sky',r);
  else if(p==='all'||(p==='island'&&valid(ports,k)&&k!=='cast'))view=()=>library(p==='all'?'':k);
  else if(p==='route'&&valid(trails,k))view=()=>route(k);
  else if(p==='routes')view=routes;
  else if(p==='cast')view=cast;
  else {p='map';view=harbor}
  document.body.classList.toggle('home',p==='map');
+ document.body.classList.toggle('nightflight',p==='sky');
  document.title='星潮群岛 · Miko Works';
  topBar(p);view();main.focus({preventScroll:true});scrollTo(0,history.state?.scroll||0);
 }
@@ -219,8 +214,8 @@ history.scrollRestoration='manual';
 window.addEventListener('popstate',render);window.addEventListener('hashchange',render);
 reduce.addEventListener('change',()=>{still=reduce.matches;motionLabel();animation?.()});
 render();
-fetch('motion.json').then(r=>r.json()).then(data=>{
+fetch('motion.json?v=night1').then(r=>r.json()).then(data=>{
  config=data;const s=document.documentElement.style;
  for(let [k,v] of Object.entries({fast:data.tap,enter:data.enter,turn:data.reveal}))s.setProperty('--'+k,v+'ms');
- s.setProperty('--ease',data.ease);if($('.scene'))startSea()
+ s.setProperty('--ease',data.ease);if($('.scene'))startSea();if($('.starmap'))startStars()
 }).catch(()=>{if($('#motion'))$('#motion').hidden=true});

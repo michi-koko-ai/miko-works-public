@@ -1,1 +1,13 @@
-{"loop":24000,"frame":33,"reveal":480,"enter":320,"tap":160,"lead":90,"hold":240,"ease":"cubic-bezier(.2,.76,.18,1)"}
+{
+  "loop": 24000,
+  "frame": 33,
+  "reveal": 480,
+  "enter": 320,
+  "tap": 160,
+  "lead": 90,
+  "hold": 240,
+  "ease": "cubic-bezier(.2,.76,.18,1)",
+  "flight": 8000,
+  "trace": 1120,
+  "glint": 4000
+}

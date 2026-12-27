@@ -1,17 +1,17 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>放映检查 · Miko Works</title><link rel="stylesheet" href="style.css"><main class="page"><a href="./">← 返回海图</a><h1>放映检查</h1><p>按需检查每部影片的时长、画幅和封面。将使用网络流量。</p><button class="gold">开始检查</button><p id="count"></p><details><summary>横竖屏预览</summary><p>显示 390 × 844 和 844 × 390 两种浏览器尺寸。</p><div style="overflow:auto"></div></details>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>放映检查 · Miko Works</title><link rel="stylesheet" href="style.css"><main class="page"><a href="./">← 返回星图</a><h1>放映检查</h1><p>按需检查每部影片的时长、画幅和封面。将使用网络流量。</p><button class="gold">开始检查</button><p id="count"></p><details><summary>横竖屏预览</summary><p>预览手机、平板和桌面。</p><div style="overflow:auto"></div></details>
 <script>
 const sizes=document.querySelector('details');
 sizes.ontoggle=()=>{
  const el=sizes.querySelector('div');
  el.replaceChildren();
- if(sizes.open)for(const [width,height] of [[390,844],[844,390]]){
+ if(sizes.open)for(const [width,height] of [[390,844],[844,390],[720,1024],[1440,900],[360,740]]){
   const frame=document.createElement('iframe');frame.width=width;frame.height=height;
   frame.style.cssText='border:0;display:block;margin:16px 0';frame.title=width+' × '+height;
-  frame.src='./?t=3800';el.append(frame)
+  frame.src='./?t=3800'+location.hash;el.append(frame)
  }
 }
 </script>
-<ol></ol></main><script src="films.js"></script><script>
+<ol></ol></main><script src="films.js?v=night1"></script><script src="routes.js?v=night1"></script><script>
 document.querySelector('button').onclick=async function(){
  this.disabled=true;
  let done=0,failed=0,queue=films.slice(),list=document.querySelector('ol');
@@ -21,7 +21,7 @@ document.querySelector('button').onclick=async function(){
    let valid=await new Promise(resolve=>{
     let timer=setTimeout(()=>resolve(false),30000);
     function finish(ok){clearTimeout(timer);resolve(ok)}
-    pic.onload=()=>{v.preload='metadata';v.onloadedmetadata=()=>finish(Math.abs(v.duration-x.sec)<1 && v.videoWidth>0 && (v.videoWidth<v.videoHeight)===x.vertical);v.onerror=()=>finish(false);v.src='films/'+x.id+'.mp4'};
+    pic.onload=()=>{v.preload='metadata';v.onloadedmetadata=()=>finish(Math.abs(v.duration-x.sec)<1 && v.videoWidth>0 && (v.videoWidth<v.videoHeight)===x.vertical);v.onerror=()=>finish(false);v.src=streamURL(x.id)};
     pic.onerror=()=>finish(false);pic.src='covers/'+x.id+'.jpg'
    });
    let li=document.createElement('li');li.textContent=(valid?'通过 ':'未通过 ')+x.id+' '+x.title+' '+(v.videoWidth||0)+' × '+(v.videoHeight||0);list.append(li);
