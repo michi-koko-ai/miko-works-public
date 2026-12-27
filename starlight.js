@@ -9,9 +9,9 @@ const skySymbols={
  moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
  left:'m14 6-6 6 6 6',right:'m10 6 6 6-6 6'
 };
-function connections(k,line,next){
+function connections(k,line,next,nextLink){
  const all=connectionsFor(k), route=trails[line], i=route[2].indexOf(k);
- const carry=next?'<a class="linkstory" href="#watch/'+next+'/'+line+'/star"><div><span>下一站　'+byId[next].title+' · '+byId[next].tag+'</span><p>'+bridges[line][i]+'</p></div>'+icon('play')+'</a>':
+ const carry=next?'<a class="linkstory" href="'+nextLink+'"><div><span>下一站　'+byId[next].title+' · '+byId[next].tag+'</span><p>'+bridges[line][i]+'</p></div>'+icon('play')+'</a>':
  '<a class="linkstory" href="#sky/'+line+'/'+k+'"><div><span>抵达终点　'+route[0]+'</span><p>回到星图选一条新航线。</p></div>'+icon('star')+'</a>';
  return '<section class="crossings">'+carry+'<div class="filters">'+
  [line,...all.filter(x=>x!==line)].map(x=>'<a href="#sky/'+x+'/'+k+'">'+icon(line===x?'star':'swap')+' '+(line===x?'定位到星图':'换乘 · '+trails[x][0])+'</a>').join('')+'</div></section>';

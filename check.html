@@ -1,17 +1,20 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>放映检查 · Miko Works</title><link rel="stylesheet" href="style.css"><main class="page"><a href="./">← 返回星图</a><h1>放映检查</h1><p>按需检查每部影片的时长、画幅和封面。将使用网络流量。</p><button class="gold">开始检查</button><p id="count"></p><details><summary>横竖屏预览</summary><p>预览手机、平板和桌面。</p><div style="overflow:auto"></div></details>
 <script>
+const only=Number(new URLSearchParams(location.search).get('width'));
 const sizes=document.querySelector('details');
 sizes.ontoggle=()=>{
  const el=sizes.querySelector('div');
  el.replaceChildren();
  if(sizes.open)for(const [width,height] of [[390,844],[844,390],[720,1024],[1440,900],[360,740]]){
+  if(only&&only!==width)continue;
   const frame=document.createElement('iframe');frame.width=width;frame.height=height;
   frame.style.cssText='border:0;display:block;margin:16px 0';frame.title=width+' × '+height;
   frame.src='./?t=3800'+location.hash;el.append(frame)
  }
 }
+if(only)sizes.open=true;
 </script>
-<ol></ol></main><script src="films.js?v=night1"></script><script src="routes.js?v=night1"></script><script>
+<ol></ol></main><script src="films.js?v=night2"></script><script src="routes.js?v=night2"></script><script>
 document.querySelector('button').onclick=async function(){
  this.disabled=true;
  let done=0,failed=0,queue=films.slice(),list=document.querySelector('ol');
@@ -31,4 +34,5 @@ document.querySelector('button').onclick=async function(){
  }
  await Promise.all([run(),run(),run()]);this.textContent='已完成'
 }
+if(only)sizes.open=true;
 </script></html>

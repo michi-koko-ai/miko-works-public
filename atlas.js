@@ -166,15 +166,20 @@ function watch(k,r,mode){
  if(!related.includes(r))r='';
  const line=r||related[0], [name,,keys]=trails[line],idx=keys.indexOf(k),next=keys[idx+1],after=keys.slice(idx+1).concat(keys.slice(0,idx)).slice(0,3);
  const fromSky=mode==='star'||mode==='tour';
- let auto=!!(r&&next&&mode!=='star');
- const nextLink='#watch/'+next+'/'+line+(fromSky?(auto?'/tour':'/star'):'');
+ let auto=!!(r&&next&&mode!=='star'&&mode!=='single');
+ const suffix=()=>fromSky?(auto?'/tour':'/star'):(auto?'':'/single');
+ const nextLink=()=>next?'#watch/'+next+'/'+line+suffix():'';
  const info=r?'第 '+(idx+1)+' / '+keys.length+' 站 · '+name:ports[v.group][1];
  let source=streamURL(k);
  document.title=v.title+' · '+v.tag+' · Miko Works';
- main.innerHTML='<section class="page viewer">'+(fromSky?back('#sky/'+line+'/'+k,'返回星图'):r?back('#route/'+r,'返回航线'):back('#island/'+v.group,'返回'+ports[v.group][0]))+'<div class="screen"><video '+(v.vertical?'data-tall ':'')+'controls playsinline autoplay preload="metadata" aria-label="'+v.title+'" poster="covers/'+k+'.jpg" src="'+source+'"></video><button class="gold" hidden id="start">'+icon('play')+'播放影片</button><a href="'+source+'" class="glass" id="fallback" hidden>打开 MP4</a></div><div class="details"><div><div class="eyebrow">'+info+'</div><h1>'+v.title+'</h1><p>'+v.tag+' · '+time(v.sec)+'　<a href="#cast">Michi &amp; Koko '+icon('cat')+'</a></p></div><div class="actions">'+(next?'<a class="gold" href="'+nextLink+'">下一站 '+icon('next')+'</a><label><input type="checkbox" '+(auto?'checked':'')+'> 自动连播</label>':'<a class="glass" href="#routes">换条航线 '+icon('route')+'</a>')+'</div></div>'+connections(k,line,next)+'<h2>沿着「'+name+'」看</h2>'+grid(after,line)+'<footer>'+back()+'<a href="#all">全部影片 '+icon('next')+'</a></footer></section>';
+ main.innerHTML='<section class="page viewer">'+(fromSky?back('#sky/'+line+'/'+k,'返回星图'):r?back('#route/'+r,'返回航线'):back('#island/'+v.group,'返回'+ports[v.group][0]))+'<div class="screen"><video '+(v.vertical?'data-tall ':'')+'controls playsinline autoplay preload="metadata" aria-label="'+v.title+'" poster="covers/'+k+'.jpg" src="'+source+'"></video><button class="gold" hidden id="start">'+icon('play')+'播放影片</button><a href="'+source+'" class="glass" id="fallback" hidden>打开 MP4</a></div><div class="details"><div><div class="eyebrow">'+info+'</div><h1>'+v.title+'</h1><p>'+v.tag+' · '+time(v.sec)+'　<a href="#cast">Michi &amp; Koko '+icon('cat')+'</a></p></div><div class="actions">'+(next?'<a class="gold" href="'+nextLink()+'">下一站 '+icon('next')+'</a><label><input type="checkbox" '+(auto?'checked':'')+'> 自动连播</label>':'<a class="glass" href="#routes">换条航线 '+icon('route')+'</a>')+'</div></div>'+connections(k,line,next,nextLink())+'<h2>沿着「'+name+'」看</h2>'+grid(after,line+suffix())+'<footer>'+back()+'<a href="#all">全部影片 '+icon('next')+'</a></footer></section>';
  let player=$('video'),start=$('#start'),toggle=$('.actions input');
- if(toggle)toggle.onchange=()=>{auto=toggle.checked;$('.actions a').href='#watch/'+next+'/'+line+(auto?'/tour':'/star')};
- player.onended=()=>{if(auto&&next)go('#watch/'+next+'/'+line+(fromSky?'/tour':''))};
+ if(toggle)toggle.onchange=()=>{
+  auto=toggle.checked;
+  $('.actions a').href=$('.linkstory').href=nextLink();
+  main.querySelectorAll('.grid a').forEach((card,i)=>card.href='#watch/'+after[i]+'/'+line+suffix());
+ };
+ player.onended=()=>{if(auto&&next)go(nextLink())};
  player.onerror=()=>{start.hidden=true;$('#fallback').hidden=false};
  player.onplaying=()=>{start.hidden=true};
  const begin=()=>player.play().catch(()=>{if(player.isConnected&&!player.error&&player.paused)start.hidden=false});
