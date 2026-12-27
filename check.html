@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>放映检查 · Miko Works</title><link rel="stylesheet" href="style.css"><main class="page"><a href="./">← 返回海图</a><h1>放映检查</h1><p>按需检查每部影片的时长、画幅和封面。将使用网络流量。</p><button class="gold">开始检查</button><p id="count"></p><ol></ol></main><script src="films.js"></script><script>
+document.querySelector('button').onclick=async function(){
+ this.disabled=true;
+ let done=0,failed=0,queue=films.slice(),list=document.querySelector('ol');
+ async function run(){
+  while(queue.length){
+   let x=queue.shift(),v=document.createElement('video'),pic=new Image();
+   let valid=await new Promise(resolve=>{
+    let timer=setTimeout(()=>resolve(false),30000);
+    function finish(ok){clearTimeout(timer);resolve(ok)}
+    pic.onload=()=>{v.preload='metadata';v.onloadedmetadata=()=>finish(Math.abs(v.duration-x.sec)<1 && v.videoWidth>0 && (v.videoWidth<v.videoHeight)===x.vertical);v.onerror=()=>finish(false);v.src='films/'+x.id+'.mp4'};
+    pic.onerror=()=>finish(false);pic.src='covers/'+x.id+'.jpg'
+   });
+   let li=document.createElement('li');li.textContent=(valid?'通过 ':'未通过 ')+x.id+' '+x.title+' '+(v.videoWidth||0)+' × '+(v.videoHeight||0);list.append(li);
+   v.onerror=null;v.removeAttribute('src');v.load();done++;if(!valid)failed++;
+   document.querySelector('#count').textContent=done+' / '+films.length+' 失败 '+failed
+  }
+ }
+ await Promise.all([run(),run(),run()]);this.textContent='已完成'
+}
+</script></html>
