@@ -60,16 +60,18 @@ function startSea(){
  let w,h,handle,prev=-1e5,epoch=performance.now(),pausedAt=0,active='',since=0;
  const tau=2*Math.PI,sin=Math.sin,cos=Math.cos,fract=x=>x-Math.floor(x),rnd=n=>fract(sin(n*87.72+4.18)*9512.271);
  const curve={
- short:['M395 801 C342 734 500 625 300 528 Q213 483 188 386','M180 782 Q28 688 102 533 T220 310'],
- ai:['M733 842 C920 833 1042 673 975 497 Q918 369 820 348','M844 764 Q998 650 909 513 T780 312'],
- music:['M392 802 Q332 602 480 566','M189 789 Q6 672 359 632 T480 474'],
+ short:['M395 801 C342 734 500 625 300 528 Q213 483 188 386','M183 776 C306 679 536 688 486 570 S373 477 237 444 Q119 425 220 310'],
+ ai:['M739 827 C939 802 533 665 635 468 Q667 383 820 348','M837 765 C730 674 421 708 490 554 S870 492 780 312'],
+ music:['M392 802 Q332 602 480 566','M189 789 C253 662 574 685 480 474'],
  winter:['M739 828 Q932 726 830 621','M836 771 Q977 708 780 623'],
  cast:['M374 848 Q249 896 190 783','M182 785 Q48 748 230 642']
  };
  function guide(key){
-  active=key;since=performance.now();svg.innerHTML=key?'<path d="'+curve[key][+portrait.matches]+'" stroke="#ffe69a" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round" fill="none" stroke-dasharray="3 7"/><circle r="6" fill="#fffde2"/>':'';
-  if(key){let p=svg.firstElementChild;svg.style.setProperty('--line',p.getTotalLength());svg.style.opacity=1;svg.style.filter='drop-shadow(0 0 4px #ffa945)'}
-  if(still||freeze!==null)draw(+(freeze||0))
+  active=key;since=performance.now();
+  const d=key?curve[key][+portrait.matches]:'';
+  svg.innerHTML=key?'<defs><mask id="wake" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><path d="'+d+'" pathLength="1000" stroke="white" stroke-width="24" fill="none" stroke-dasharray="1000" stroke-dashoffset="1000"/></mask></defs><path mask="url(#wake)" d="'+d+'" stroke="#ffe69a" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round" fill="none" stroke-dasharray="3 7"/><circle r="6" fill="#fffde2"/>':'';
+  if(key){svg.style.opacity=0;svg.style.filter='drop-shadow(0 0 4px #ffa945)'}
+  if(still||freeze!==null)draw(freeze!==null?+freeze:pausedAt)
  }
  for(let el of document.querySelectorAll('.stop')){
   for(let e of ['pointerenter','focus'])el.addEventListener(e,()=>guide(el.dataset.key));
@@ -106,22 +108,23 @@ function startSea(){
   }
   for(let i=1;i<=20;i++){
    let u=fract(rnd(i)+t*(2+i%3)),a=u*tau*2+i;
-   let x=rnd(i+61)*.28+.032*sin(a)+.09*u;
+   let x=rnd(i+61)*(m?.175:.28)+.032*sin(a)+(m?.046:.09)*u;
    ctx.save();ctx.translate((i%2?x:1-x)*w,(.11+.92*u)*h);ctx.rotate(a*.5);
    ctx.globalAlpha=.86*sin(u*Math.PI);ctx.fillStyle=i%2?'#ffc6d4':'#ffe3ef';ctx.beginPath();ctx.ellipse(0,0,2.3+3*rnd(i+84),.7+1.6*Math.abs(cos(a)),0,0,tau);ctx.fill();ctx.restore()
   }
   ctx.globalAlpha=1;
   if(active){
-   let path=svg.firstElementChild,dot=svg.lastElementChild;
+   let path=svg.querySelector("mask path"),dot=svg.lastElementChild;
    let u=still?1:Math.min(1,Math.max(0,((freeze!==null?ms:performance.now()-since)-config.lead)/config.reveal)),pt=path.getPointAtLength(path.getTotalLength()*(1-(1-u)**3));
-   dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);svg.style.opacity=still?1:Math.min(1,.3+u*4)
+   path.setAttribute('stroke-dashoffset',1000*(1-u)**3);
+   dot.setAttribute('cx' ,pt.x);dot.setAttribute('cy',pt.y);svg.style.opacity=still?1:Math.min(1,.3+u*4)
   }
  }
- function tick(now){if(now-prev>=config.frame){draw(now-epoch);prev=now}handle=requestAnimationFrame(tick)}
+ function tick(now){if(now-prev>=config.frame){pausedAt=now-epoch;draw(pausedAt);prev=now}handle=requestAnimationFrame(tick)}
  function play(){
   cancelAnimationFrame(handle);
   if(document.hidden)return;
-  if(still||freeze!==null){pausedAt=performance.now()-epoch;draw(freeze!==null?+freeze:pausedAt);return}
+  if(still||freeze!==null){draw(freeze!==null?+freeze:pausedAt);return}
   epoch=performance.now()-pausedAt;prev=-1e5;handle=requestAnimationFrame(tick)
  }
  function size(){
@@ -165,7 +168,7 @@ function route(r){
  frame(n,'<p class="intro">'+d+'</p><a class="gold" href="#watch/'+keys[0]+'/'+r+'">'+icon('play')+'从第一站连播</a><div class="chain">'+keys.map((k,i)=>'<div class="station"><b>'+pad(i+1)+'</b>'+card(k,r,ports[byId[k].group][1])+'</div>').join('')+'</div>','航线 '+pad(Object.keys(trails).indexOf(r)+1)+' · '+keys.length+' 站',back('#routes','所有航线'))
 }
 function cast(){
- frame('猫咪小屋','<div class="portrait"><img src="art/cat01.webp" alt="左边是橘白的 Michi，右边是深色虎斑 Koko"><div><div class="eyebrow">Michi works, Koko sleeps.</div><h2>一只忙着找线索，<br>一只忙着找枕头。</h2><p>只要玩具一响，两双耳朵都会转过来。</p><a class="gold" href="#watch/fish">'+icon('play')+'看《弹簧小鱼》</a></div></div><div class="bios"><article><h2>Michi</h2><p>橘白相间，胸口像一团奶油。听见铃铛，先歪头，接着整只猫都扑了过去。到了台上，话筒也归她管。</p><a href="#route/stage">跟 Michi 上舞台 '+icon('next')+'</a></article><article><h2>Koko</h2><p>深色长毛虎斑，个头稍大，背上的毛更深。总能在最热闹的时候睡着。梦里，星星会变成一头鲸鱼。</p><a href="#route/paw">保卫 Koko 的午觉 '+icon('next')+'</a></article></div><h2>双猫同台</h2><a class="concert" href="#watch/duet/stage"><img loading="lazy" src="art/cat02.webp" alt="播放我们家的两颗星合唱版"><span class="gold">'+icon('play')+'听双猫合唱</span></a>','Michi &amp; Koko · 角色档案')
+ frame('猫咪小屋','<div class="portrait"><img src="art/cat01.webp" alt="左边是长毛三花 Michi，右边是深色虎斑 Koko"><div><div class="eyebrow">Michi works, Koko sleeps.</div><h2>一只忙着找线索，<br>一只忙着找枕头。</h2><p>只要玩具一响，两双耳朵都会转过来。</p><a class="gold" href="#watch/fish">'+icon('play')+'看《弹簧小鱼》</a></div></div><div class="bios"><article><h2>Michi</h2><p>奶白底的长毛三花，额头的白纹把橘色和灰褐色分开。听见铃铛，先歪头，接着整只猫都扑了过去。到了台上，话筒也归 Michi 管。</p><a href="#route/stage">跟 Michi 上舞台 '+icon('next')+'</a></article><article><h2>Koko</h2><p>金绿色眼睛，深棕灰长毛虎斑。个头稍大，下巴的毛色浅。总能在最热闹的时候睡着。梦里，星星会变成一头鲸鱼。</p><a href="#route/paw">保卫 Koko 的午觉 '+icon('next')+'</a></article></div><h2>双猫同台</h2><a class="concert" href="#watch/duet/stage"><img loading="lazy" src="art/cat02.webp" alt="播放我们家的两颗星合唱版"><span class="gold">'+icon('play')+'听双猫合唱</span></a>','Michi &amp; Koko · 角色档案')
 }
 function watch(k,r){
  let v=byId[k],related=Object.keys(trails).filter(x=>trails[x][2].includes(k));
